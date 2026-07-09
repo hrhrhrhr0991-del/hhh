@@ -1,0 +1,6 @@
+{
+  "name": "Ahd Community",
+  "description": "An interactive cultural, Jihadi, and resistance media portal supporting Persian, Arabic, and English, with unique profile creation, interactive feed, and an AI spiritual companion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
