@@ -18,6 +18,8 @@ export type Node =
   | TryStmt
   | Block
   | ExprStmt
+  | HtmlChunk
+  | EchoHtml
   | AssignExpr
   | BinaryExpr
   | LogicalExpr
@@ -53,6 +55,13 @@ export interface ThrowStmt extends Span { kind: 'ThrowStmt'; expr: Node; }
 export interface TryStmt extends Span { kind: 'TryStmt'; body: Block; param?: string; catchBody?: Block; }
 export interface Block extends Span { kind: 'Block'; body: Node[]; }
 export interface ExprStmt extends Span { kind: 'ExprStmt'; expr: Node; }
+
+// --- template nodes (only produced by the ری.html template engine) ---------
+
+/** A run of literal HTML between code blocks — emitted verbatim. */
+export interface HtmlChunk extends Span { kind: 'HtmlChunk'; text: string; }
+/** `<?ری= expr ?>` — evaluates expr and emits it HTML-escaped. */
+export interface EchoHtml extends Span { kind: 'EchoHtml'; value: Node; }
 
 export type AssignOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export interface AssignExpr extends Span { kind: 'AssignExpr'; op: AssignOp; target: Node; value: Node; }

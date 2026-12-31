@@ -12,11 +12,12 @@ import * as path from 'path';
 import { Lexer } from './lexer';
 import { Parser } from './parser';
 import { Interpreter } from './interpreter';
+import { startServer, whenListening } from './server';
 import { RayanError, formatError } from './errors';
 import { stringify, Value } from './values';
 
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 
 const C = {
   reset: '\x1b[0m',
@@ -195,9 +196,10 @@ function main(): void {
     console.log(`${paint('Rayan', C.cyan)} — the bilingual Persian/English programming language`);
     console.log('');
     console.log('استفاده / usage:');
-    console.log('  rayan run <file.ری>   اجرای فایل / run a script');
-    console.log('  rayan repl            محیط تعاملی / interactive shell');
-    console.log('  rayan version         شماره نسخه / version');
+    console.log('  rayan run <file.ری>         اجرای فایل / run a script');
+    console.log('  rayan serve [folder] [opts] وب‌سرور قالب‌های ری.html / serve templates');
+    console.log('  rayan repl                  محیط تعاملی / interactive shell');
+    console.log('  rayan version               شماره نسخه / version');
     return;
   }
 
@@ -225,9 +227,62 @@ function main(): void {
     process.exit(runFile(file));
   }
 
+  if (cmd === 'serve' || cmd === 'سرو') {
+    serve(args.slice(1));
+    return;
+  }
+
   console.error(paint(`دستور ناشناخته: ${cmd} (کمک بزن)`, C.red));
   console.error(paint(`unknown command: ${cmd} (try "help")`, C.red));
   process.exit(64);
+}
+
+/**
+ * `rayan serve [folder] [--port N | -p N]` — the PHP moment of Rayan:
+ * bilingual ری.html templates rendered per request by a zero-dependency
+ * Node http server.
+ */
+function serve(args: string[]): void {
+  let folder = fs.existsSync('site') ? 'site' : '.';
+  let port = 3000;
+
+  for (let k = 0; k < args.length; k++) {
+    const a = args[k];
+    if (a === '--port' || a === '-p') {
+      const n = Number(args[k + 1]);
+      if (!Number.isInteger(n) || n <= 0 || n > 65535) {
+        console.error(paint('پورت نامعتبر — مثال: rayan serve site --port 3000', C.red));
+        console.error(paint('invalid port — example: rayan serve site --port 3000', C.red));
+        process.exit(64);
+      }
+      port = n;
+      k++;
+    } else if (!a.startsWith('-')) {
+      folder = a;
+    }
+  }
+
+  if (!fs.existsSync(folder)) {
+    console.error(paint(`پوشه پیدا نشد: ${folder} — اول یک پوشه با فایل‌های ری.html بساز`, C.red));
+    console.error(paint(`folder not found: ${folder} — create a folder with ری.html templates first`, C.red));
+    process.exit(66);
+  }
+
+  const server = startServer({ root: folder, port });
+  void whenListening(server).then((bound) => {
+    console.log(paint(`🌟 رایان سرور وب روی پورت ${bound} فعال شد`, C.cyan));
+    console.log(paint(`🌟 Rayan web server listening on port ${bound}`, C.cyan));
+    console.log('');
+    console.log(`  ${paint('http://localhost:' + bound, C.green)}`);
+    console.log(`  ریشه / root: ${path.resolve(folder)}`);
+    console.log('');
+    console.log(paint('توقف با Ctrl+C / stop with Ctrl+C', C.gray));
+  });
+
+  process.on('SIGINT', () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 500).unref();
+  });
 }
 
 main();
