@@ -14,7 +14,7 @@ const F = NativeFunction;
 function num(v: Value, fn: string, pos: Pos): number {
   if (typeof v === 'number') return v;
   if (typeof v === 'string') {
-    const n = Number(v.replace(/\u200C/g, '').trim());
+    const n = Number(normDigits(v.replace(/\u200C/g, '')).trim());
     if (!Number.isNaN(n)) return n;
   }
   throw rtError(`انتظار عدد می‌رفت ولی «${stringify(v)}» دیدم`, `expected a number but got ${JSON.stringify(stringify(v))}`, pos);
@@ -45,15 +45,20 @@ function dictArg(v: Value, fn: string, pos: Pos): RayDict {
 
 const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
+/** Normalizes Persian/Arabic digits and the ٫ separator into ASCII. */
+function normDigits(s: string): string {
+  return s
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/٫/g, '.');
+}
+
 function toFa(s: string): string {
   return s.replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }
 
 function toEn(s: string): string {
-  return s.replace(/[۰-۹٠-٩]/g, (d) => {
-    if (d >= '۰' && d <= '۹') return String(d.charCodeAt(0) - 0x06F0);
-    return String(d.charCodeAt(0) - 0x0660);
-  });
+  return normDigits(s);
 }
 
 /** code-point aware length (Persian text friendly) */
