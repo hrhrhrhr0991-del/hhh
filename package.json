@@ -1,0 +1,46 @@
+{
+  "name": "rayan-lang",
+  "version": "0.1.0",
+  "description": "Rayan (رایان) — the first bilingual programming language: Persian + English. Complete lexer, parser, AST, interpreter, REPL, CLI and standard library.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "rayan": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "programming-language",
+    "interpreter",
+    "lexer",
+    "parser",
+    "persian",
+    "farsi",
+    "bilingual",
+    "rayan",
+    "زبان-برنامه-نویسی",
+    "رایان"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hrhrhrhr0991-del/hhh"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
