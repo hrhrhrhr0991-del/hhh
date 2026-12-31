@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سلام 👋 — رایان تحت وب</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<?ری
+# خواندن پارامتر «نام» از آدرس — مثال: /سلام?نام=سارا
+نام = درخواست["پارامترها"]["نام"]
+
+پیام = هیچ
+اگر نام != هیچ و نام != "" {
+    پیام = "سلام ${نام}! خوش اومدی به رایان 🌟"
+}
+?>
+<header>
+  <h1>👋 صفحه‌ی سلام</h1>
+  <p class="subtitle">مقدار پارامترها از آدرس خوانده و <b>خودکار HTML-گذر می‌شود</b> (امن در برابر XSS)</p>
+</header>
+
+<main>
+  <?ری اگر پیام != هیچ { ?>
+  <section class="card highlight">
+    <h2><?= پیام ?></h2>
+    <p>طول اسمت: <?= طول(نام) ?> کاراکتر</p>
+    <a class="btn ghost" href="/سلام">فرم را دوباره ببین</a>
+  </section>
+  <?ری } وگرنه { ?>
+  <section class="card">
+    <h2>اسمت چیه؟</h2>
+    <form method="get" action="/سلام" class="form">
+      <input type="text" name="نام" placeholder="مثلاً: سارا" autofocus>
+      <button type="submit">بفرست ✉️</button>
+    </form>
+    <p class="hint">یا مستقیم به <span class="code-inline">/سلام?نام=سارا</span> برو</p>
+  </section>
+  <?ری } ?>
+
+  <section class="card">
+    <p>⬅️ <a href="/">بازگشت به صفحه اصلی</a></p>
+  </section>
+</main>
+
+<footer>رایان v0.3.0 — مسیر: <span class="code-inline"><?= درخواست["مسیر"] ?></span></footer>
+</body>
+</html>

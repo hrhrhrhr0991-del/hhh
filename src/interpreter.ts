@@ -9,13 +9,15 @@ import { RayanError, formatError } from './errors';
 import {
   Env, Value, RayDict, RayFunction, NativeFunction,
   BreakSignal, ContinueSignal, ReturnSignal, ThrowSignal, Pos,
-  truthy, deepEqual, stringify, formatNumber, rtError, typeName, typeNameEn,
+  truthy, deepEqual, stringify, formatNumber, rtError, typeName, typeNameEn, escapeHtml,
 } from './values';
 import { makeBuiltins, checkArity, OutputFn, InputFn } from './builtins';
 
 export interface RunOptions {
   print?: OutputFn;
   input?: InputFn | null;
+  /** Exact-append channel used by template nodes (HtmlChunk / EchoHtml). */
+  emit?: (text: string) => void;
 }
 
 export interface RunResult {
@@ -36,10 +38,12 @@ export class Interpreter {
   private callDepth = 0;
   private readonly print: OutputFn;
   private readonly input: InputFn | null;
+  private readonly emitHtml: (text: string) => void;
 
   constructor(options: RunOptions = {}) {
     this.print = options.print ?? (() => {});
     this.input = options.input === undefined ? (() => '') : options.input;
+    this.emitHtml = options.emit ?? (() => {});
     this.globals = new Env(null);
     for (const fn of makeBuiltins(this.print, this.input)) {
       this.globals.define(fn.fa, fn);
@@ -193,6 +197,16 @@ export class Interpreter {
 
       case 'ExprStmt':
         return this.evalNode(node.expr, env);
+
+      case 'HtmlChunk':
+        this.emitHtml(node.text);
+        return null;
+
+      case 'EchoHtml': {
+        const v = this.evalNode(node.value, env);
+        this.emitHtml(escapeHtml(stringify(v)));
+        return null;
+      }
 
       default:
         return this.evalNode(node, env);

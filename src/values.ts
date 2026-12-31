@@ -182,6 +182,16 @@ export function deepEqual(a: Value, b: Value): boolean {
   return false;
 }
 
+/** HTML-escapes a string (& < > " ') — used by templates and the web server. */
+export function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /** Throws a runtime error with both spellings. */
 export function rtError(fa: string, en: string, pos: Pos): RayanError {
   return new RayanError('runtime', fa, en, pos.line, pos.col);

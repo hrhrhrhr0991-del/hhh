@@ -3,7 +3,7 @@
  * so both spellings always work side by side.
  */
 
-import { Value, RayDict, NativeFunction, stringify, truthy, formatNumber, rtError, Pos } from './values';
+import { Value, RayDict, NativeFunction, stringify, truthy, formatNumber, rtError, escapeHtml, Pos } from './values';
 import { RayanError } from './errors';
 
 export interface OutputFn { (text: string): void; }
@@ -287,6 +287,11 @@ export function makeBuiltins(print: OutputFn, input: InputFn | null): NativeFunc
 
     // ---- time / زمان ----
     new F('زمان', 'time', 0, 0, () => Date.now()),
+
+    // ---- web / وب ----
+    new F('گذر', 'escape_html', 1, 1, (args, pos) => {
+      return escapeHtml(strArg(args[0], 'گذر / escape_html', pos));
+    }),
 
     // ---- errors / خطاها ----
     new F('خطا', 'error', 1, 1, (args, pos) => {

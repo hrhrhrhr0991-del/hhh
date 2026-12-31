@@ -10,6 +10,8 @@ export { Lexer } from './lexer';
 export { Parser } from './parser';
 import { Interpreter } from './interpreter';
 export { Interpreter } from './interpreter';
+export { parseTemplate, renderTemplate } from './template';
+export { startServer, whenListening } from './server';
 export { KEYWORDS, lookupKeyword, normalizeWord } from './keywords';
 export { RayanError, formatError } from './errors';
 export { Token, TokenType, StringPart } from './tokens';
