@@ -1,6 +1,6 @@
 {
   "name": "rayan-lang",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rayan (رایان) — the first bilingual programming language: Persian + English. Complete lexer, parser, AST, interpreter, REPL, CLI and standard library.",
   "license": "MIT",
   "type": "commonjs",

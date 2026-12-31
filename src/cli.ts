@@ -16,7 +16,7 @@ import { RayanError, formatError } from './errors';
 import { stringify, Value } from './values';
 
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 const C = {
   reset: '\x1b[0m',

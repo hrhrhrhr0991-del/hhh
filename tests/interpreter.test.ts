@@ -155,6 +155,9 @@ describe('interpreter', () => {
     expect(valueOf('toEnDigits("۱۲۳")')).toBe('123');
     expect(valueOf('نوع(1)')).toBe('عدد');
     expect(valueOf('type("s")')).toBe('رشته');
+    // عدد() parses Persian digits and the ٫ decimal separator too
+    expect(valueOf('عدد("۱۲٫۵")')).toBe(12.5);
+    expect(valueOf('عدد("۴۲") + ۱')).toBe(43);
   });
 
   it('truthiness is python-like', () => {
